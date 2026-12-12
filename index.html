@@ -3,13 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b0f14">
-  <meta name="color-scheme" content="dark">
   <title>레버가치 HQ</title>
-  <meta name="claude:search" content="미국주식 채널의 투자 콜 성적표와 1인 회사 운영판을 한곳에 모은 다크 금융 대시보드. 적중률, 평균 수익, 시기별·종목별 성적을 차트와 표로 보고, 부서별 상태와 지시·보고 기록을 남긴다. 트레이딩 저널, 콜 트래커, 팀 운영 보드와 비슷하다.">
-
+  <meta name="claude:search" content="미국주식 채널을 1인 회사처럼 운영하는 지휘 앱. 픽셀 도트 가상 오피스에서 사장 캐릭터로 돌아다니며 직원과 대화하고, 비서에게 말이나 글로 명령하면 팀별로 배정되어 지시서가 만들어지며, 업무 보드와 대표 결재함으로 보고를 승인하거나 반려한다. 콜 성적표 대시보드도 함께 있다. 심시티 같은 사무실 게임과 칸반 보드, 결재 시스템을 합친 형태.">
+  <meta name="description" content="레버가치 1인 회사 지휘 앱: 가상 오피스, 음성 명령, 업무 보드, 대표 결재함, 콜 성적표">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="color-scheme" content="light">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="레버가치 HQ">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <!-- 모든 경로는 ./ 상대경로입니다. GitHub Pages 서브패스(/leverage-hq/)에서도 그대로 동작합니다. -->
   <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/hq.css">
 </head>
 <body>
   <header class="topbar">
@@ -20,17 +28,67 @@
         <small id="metaLine"></small>
       </div>
     </div>
-    <nav class="tabs" role="tablist" aria-label="화면 선택">
-      <a href="#score" data-route="score" role="tab">성적표</a>
-      <a href="#hq" data-route="hq" role="tab">운영판</a>
+    <nav class="tabs" aria-label="화면 선택">
+      <a href="#home" data-route="home">오피스</a>
+      <a href="#board" data-route="board">보드</a>
+      <a href="#inbox" data-route="inbox">결재 <span class="nbadge" data-badge="inbox" hidden></span></a>
+      <a href="#score" data-route="score">성적표</a>
     </nav>
+    <div class="top-actions">
+      <button type="button" class="btn primary cmd-top" data-secretary>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+        <span>비서에게 명령</span>
+      </button>
+      <button type="button" class="icon-btn gear" data-open-settings aria-label="설정">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1L11 21h4l.4-2.9a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5L19.4 13ZM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z" transform="translate(-1 0)"/></svg>
+      </button>
+    </div>
   </header>
 
+  <div id="installBanner" class="install" hidden>
+    <p id="installText"></p>
+    <div class="btn-row">
+      <button type="button" class="btn primary" id="installBtn" hidden>설치</button>
+      <button type="button" class="btn ghost" id="installClose">닫기</button>
+    </div>
+  </div>
+
   <main>
+    <section id="view-home" class="view" hidden></section>
+    <section id="view-board" class="view" hidden></section>
+    <section id="view-inbox" class="view" hidden></section>
     <section id="view-score" class="view" hidden></section>
-    <section id="view-hq" class="view" hidden></section>
   </main>
 
+  <nav class="tabbar" aria-label="화면 선택">
+    <a href="#home" data-route="home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 4h8v7H3V4Zm10 0h8v4h-8V4ZM3 13h8v7H3v-7Zm10-3h8v10h-8V10Z"/></svg><span>오피스</span>
+    </a>
+    <a href="#board" data-route="board">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 4h5v16H3V4Zm6.5 0h5v11h-5V4ZM16 4h5v7h-5V4Z"/></svg><span>보드</span>
+    </a>
+    <button type="button" class="fab" data-secretary aria-label="비서에게 명령 (음성 가능)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+    </button>
+    <a href="#inbox" data-route="inbox">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h16l1 9v7H3v-7l1-9Zm1.8 2-.7 6H9a3 3 0 0 0 6 0h3.9l-.7-6H5.8Z"/></svg><span>결재</span><i class="nbadge" data-badge="inbox" hidden></i>
+    </a>
+    <a href="#score" data-route="score">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 20V10h3v10H4Zm6 0V4h3v16h-3Zm6 0v-7h3v7h-3Z"/></svg><span>성적표</span>
+    </a>
+  </nav>
+
+  <div id="sheetBackdrop" class="sheet-backdrop" hidden></div>
+  <aside id="sheet" class="sheet" hidden role="dialog" aria-labelledby="sheetTitle">
+    <header class="sheet-head">
+      <span class="grip" aria-hidden="true"></span>
+      <h3 id="sheetTitle"></h3>
+      <button type="button" class="icon-btn" data-close-sheet aria-label="닫기">✕</button>
+    </header>
+    <div id="sheetBody" class="sheet-body"></div>
+  </aside>
+
+  <div id="tooltip" class="tip" hidden></div>
   <div id="toast" class="toast-wrap" aria-live="polite"></div>
 
   <div id="modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -51,6 +109,12 @@
   <script src="./js/ui.js"></script>
   <script src="./js/charts.js"></script>
   <script src="./js/scorecard.js"></script>
+  <script src="./js/hq-config.js"></script>
+  <script src="./js/store.js"></script>
+  <script src="./js/command.js"></script>
+  <script src="./js/secretary.js"></script>
+  <script src="./js/voice.js"></script>
+  <script src="./js/office.js"></script>
   <script src="./js/hq.js"></script>
   <script src="./js/app.js"></script>
 </body>
