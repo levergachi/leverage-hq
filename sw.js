@@ -1,10 +1,10 @@
 /*
  * 레버가치 오피스 서비스 워커: 오프라인 실행과 빠른 로딩.
  * - 경로는 모두 registration.scope 기준 상대경로라 /leverage-hq/ 서브패스에서도 동작한다.
- * - v3.1.0(2026-12-13): 앱이 한 파일(index.html)로 바뀌어 캐시 목록을 그에 맞췄다.
+ * - v3.1.x(2026-12-13): 앱이 한 파일(index.html)로 바뀌어 캐시 목록을 그에 맞췄다.
  * - 화면(index.html)은 네트워크 먼저, 나머지는 캐시 먼저. 새 배포가 바로 보이도록.
  */
-const VERSION = 'lhq-v3.1.0';
+const VERSION = 'lhq-v3.1.1';
 const ASSETS = [
   './',
   './index.html',
@@ -27,11 +27,18 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('lhq-') && k !== VERSION).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    const old = keys.filter((k) => k.startsWith('lhq-') && k !== VERSION);
+    await Promise.all(old.map((k) => caches.delete(k)));
+    await self.clients.claim();
+    // 예전 버전 캐시가 있던 브라우저는 이미 옛 화면을 받아 버렸다.
+    // 새 버전으로 한 번만 다시 열어, 새로고침을 기다리지 않고 바로 새 화면을 보게 한다.
+    if (old.length) {
+      const list = await self.clients.matchAll({ type: 'window' });
+      list.forEach((c) => { try { c.navigate(c.url).catch(() => null); } catch (e) { /* 무시 */ } });
+    }
+  })());
 });
 
 self.addEventListener('fetch', (event) => {
