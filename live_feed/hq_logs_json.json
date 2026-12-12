@@ -1,0 +1,62 @@
+[
+  {
+    "run_id": "R-1213-01",
+    "at": "2026-12-13T00:02:00+09:00",
+    "trigger": "대표 지시",
+    "stage": "make",
+    "actor": "pickle",
+    "result": "성공",
+    "summary": "레버가치 오피스 미니앱 v3.0.0 이식 및 컨트롤 타워 연동 완료",
+    "item_id": "",
+    "link": "",
+    "metric": "실제 데이터 연결"
+  },
+  {
+    "run_id": "R-1212-06",
+    "at": "2026-12-12T23:57:00+09:00",
+    "trigger": "대표 지시",
+    "stage": "make",
+    "actor": "typecast",
+    "result": "성공",
+    "summary": "AI 목소리 떡상 채널 분석 & 타입캐스트 샘플 4종 제작 착수",
+    "item_id": "C-105",
+    "link": "",
+    "metric": "진행 중"
+  },
+  {
+    "run_id": "R-1212-05",
+    "at": "2026-12-12T23:52:00+09:00",
+    "trigger": "대표 지시",
+    "stage": "make",
+    "actor": "pickle",
+    "result": "성공",
+    "summary": "SOXL 공식 약관·차트 에셋 전수 수집 착수",
+    "item_id": "C-104",
+    "link": "",
+    "metric": "진행 중"
+  },
+  {
+    "run_id": "R-1212-04",
+    "at": "2026-12-12T23:52:00+09:00",
+    "trigger": "대표 지시",
+    "stage": "check",
+    "actor": "claude",
+    "result": "성공",
+    "summary": "다음 주 쇼츠·릴스 7일 치 대본 완성 (원문 3줄 판정)",
+    "item_id": "C-103",
+    "link": "https://docs.google.com/document/d/10PE2f1Wo-6wg3ZpojL853LrZL_vaIKvhFfQJMh2QBJQ/edit",
+    "metric": "7편 완료"
+  },
+  {
+    "run_id": "R-1212-03",
+    "at": "2026-12-12T23:41:00+09:00",
+    "trigger": "대표 지시",
+    "stage": "learn",
+    "actor": "pickle",
+    "result": "성공",
+    "summary": "무명→떡상 17개 채널 최초 돌파구 리서치 완료",
+    "item_id": "C-102",
+    "link": "https://docs.google.com/document/d/1oBHVCmh74eywS4RqfgDbmqdNemrN8CBJ6tE1CD6FVH0/edit",
+    "metric": "17채널 실측"
+  }
+]

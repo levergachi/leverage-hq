@@ -1,33 +1,15 @@
 /*
- * 레버가치 HQ 서비스 워커: 오프라인 실행과 빠른 로딩.
+ * 레버가치 오피스 서비스 워커: 오프라인 실행과 빠른 로딩.
  * - 경로는 모두 registration.scope 기준 상대경로라 /leverage-hq/ 서브패스에서도 동작한다.
- * - 캐시 우선으로 즉시 보여 주고, 뒤에서 네트워크로 새 파일을 받아 다음 실행에 반영한다.
- * - data.js 등을 고친 뒤 바로 반영하려면 아래 VERSION 숫자를 올린다.
+ * - v3.1.0(2026-12-13): 앱이 한 파일(index.html)로 바뀌어 캐시 목록을 그에 맞췄다.
+ * - 화면(index.html)은 네트워크 먼저, 나머지는 캐시 먼저. 새 배포가 바로 보이도록.
  */
-const VERSION = 'lhq-v3.0.0';
+const VERSION = 'lhq-v3.1.0';
 const ASSETS = [
   './',
   './index.html',
+  './briefing.mp3',
   './manifest.webmanifest',
-  './css/style.css',
-  './css/hq.css',
-  './js/data.js',
-  './js/storage.js',
-  './js/ui.js',
-  './js/hq-config.js',
-  './js/store.js',
-  './js/auto.js',
-  './js/command.js',
-  './js/secretary.js',
-  './js/voice.js',
-  './js/office.js',
-  './js/parts.js',
-  './js/live.js',
-  './js/loop.js',
-  './js/growth.js',
-  './js/brief.js',
-  './js/hq.js',
-  './js/app.js',
   './icon-192.png',
   './icon-512.png',
   './apple-touch-icon.png'
@@ -38,7 +20,8 @@ const abs = (p) => new URL(p, self.registration.scope).toString();
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(VERSION)
-      .then((cache) => cache.addAll(ASSETS.map(abs)))
+      // 한 파일이 없어도 설치는 끝나게 한다(전체가 깨지지 않도록).
+      .then((cache) => Promise.all(ASSETS.map((p) => cache.add(abs(p)).catch(() => null))))
       .then(() => self.skipWaiting())
   );
 });
@@ -57,13 +40,28 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope)) return;
 
+  const isPage = req.mode === 'navigate';
+
   event.respondWith((async () => {
     const cache = await caches.open(VERSION);
-    const isPage = req.mode === 'navigate';
-    const hit = await cache.match(req, { ignoreSearch: true }) || (isPage ? await cache.match(abs('./index.html')) : undefined);
+
+    // 화면은 네트워크 먼저 → 새 배포가 바로 뜨고, 끊겼을 때만 캐시로.
+    if (isPage) {
+      try {
+        const res = await fetch(req);
+        if (res && res.ok && res.type === 'basic') cache.put(abs('./index.html'), res.clone());
+        return res;
+      } catch (e) {
+        const hit = await cache.match(abs('./index.html'), { ignoreSearch: true });
+        return hit || Response.error();
+      }
+    }
+
+    // 나머지(음성·아이콘)는 캐시 먼저 → 뒤에서 새 파일로 갱신.
+    const hit = await cache.match(req, { ignoreSearch: true });
     const network = fetch(req)
       .then((res) => {
-        if (res && res.ok && res.type === 'basic') cache.put(isPage ? abs('./index.html') : req, res.clone());
+        if (res && res.ok && res.type === 'basic') cache.put(req, res.clone());
         return res;
       })
       .catch(() => hit);

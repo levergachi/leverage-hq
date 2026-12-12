@@ -1,4 +1,22 @@
-# 레버가치 HQ v3.0.0 — 오토파일럿 사옥
+# 레버가치 오피스 v3.1.0 — 오토파일럿 사옥
+
+2026-12-13: 피클 미니앱 최신본(브리핑 녹음 음성 · 일하는/쉬는 직원 · 직원 승진 · 회사 등급 Lv.1~50 · 금기어 제거)을
+그대로 `index.html` 한 파일로 옮겼습니다(스타일·스크립트·그림 인라인, 바깥 요청 0). 예전 여러 파일 버전(`css/`, `js/`)은 더 이상 쓰지 않습니다.
+
+## 다시 배포할 때
+
+```bash
+python3 tools/sync-miniapp.py                     # 미니앱 최신본 + live_feed 스냅샷 → index.html
+LD_LIBRARY_PATH=/workspace/.libs python3 tools/web-check.py . /workspace/work/leverage-hq-webcheck
+# 폰 390px · PC 1440px 콘솔 error 0, 등급·직급·캐릭터·브리핑 음성 통과 확인 후
+git add -A && git commit -m 'v3.1.x: …' && git push
+```
+
+브리지가 없는 맨 브라우저에서는 `live_feed/*.json` 스냅샷을 `localStorage` 에 심어 처음 화면부터 미니앱과 같은 상태로 뜨게 했습니다(`sync-miniapp.py` 가 넣는 `LHQ_BOOT_SEED`).
+
+---
+
+# 레버가치 HQ v3.0.0 — 오토파일럿 사옥(이전 버전 기록)
 
 대표가 명령하지 않아도 돌아가는 회사를 위한 지휘 앱입니다. 빌드 없는 정적 웹앱이고 폰 홈 화면에 앱으로 설치됩니다(PWA).
 

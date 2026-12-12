@@ -1,0 +1,25 @@
+{
+  "asOf": "2026-12-12",
+  "updated": "2026-12-13T00:08:00+09:00",
+  "values": {
+    "yt_subs": 60,
+    "yt_views28": 11000,
+    "ig_followers": 103,
+    "blog_neighbors": 3214,
+    "cafe_avg": 4679,
+    "tg_subs": 617
+  },
+  "history": [
+    {
+      "date": "2026-12-12",
+      "values": {
+        "yt_subs": 60,
+        "yt_views28": 11000,
+        "ig_followers": 103,
+        "blog_neighbors": 3214,
+        "cafe_avg": 4679,
+        "tg_subs": 617
+      }
+    }
+  ]
+}
