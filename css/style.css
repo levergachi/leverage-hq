@@ -1,26 +1,28 @@
-/* 레버가치 HQ — 다크 금융 대시보드
+/* 레버가치 HQ — 라이트 금융 대시보드
  * 색 규칙: 한국 증시 관례대로 플러스(상승)=빨강, 마이너스(하락)=파랑.
  * 바꾸고 싶으면 아래 --up / --down 두 줄만 바꾸면 됩니다.
  */
 :root {
-  --bg: #0b0f14;
-  --bg2: #0f151c;
-  --card: #131a23;
-  --card2: #1a2330;
-  --line: #222e3c;
-  --line2: #2e3d50;
-  --text: #e6edf3;
-  --muted: #8b98a5;
-  --dim: #5a6876;
-  --accent: #2dd4bf;
-  --accent-dim: rgba(45, 212, 191, .15);
-  --up: #f04452;
-  --up-dim: rgba(240, 68, 82, .15);
-  --down: #4c8dff;
-  --down-dim: rgba(76, 141, 255, .15);
-  --run: #34d399;
-  --idle: #f5b942;
-  --block: #f04452;
+  --bg: #f0f5f8;
+  --bg2: #eef2f7;
+  --card: #ffffff;
+  --card2: #f1f5f9;
+  --line: #e2e8f0;
+  --line2: #cbd5e1;
+  --text: #142d42;
+  --muted: #5b6b80;
+  --dim: #697d90;
+  --accent: #007e73;
+  --accent-dim: rgba(13, 148, 136, .12);
+  --up: #e5303f;
+  --up-dim: rgba(229, 48, 63, .1);
+  --down: #2563eb;
+  --down-dim: rgba(37, 99, 235, .1);
+  --run: #059669;
+  --idle: #a45b06;
+  --block: #e5303f;
+  --gold: #d69e2e;
+  color-scheme: light;
   --radius: 14px;
   --tap: 44px;
   --font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
