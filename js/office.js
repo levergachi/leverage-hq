@@ -7,7 +7,6 @@
 (function () {
   'use strict';
   const CFG = window.LHQ_CONFIG;
-  const D = window.LHQ_DATA;
   const U = window.LHQUI;
 
   const W = 192;
@@ -311,11 +310,11 @@
   /* ---------- 눌러서 쓰는 물건 ---------- */
   const HOTSPOTS = [
     { id: 'coffee', name: '커피 머신 · 오늘의 인사이트', x: 140, y: 57, w: 12, h: 8, stand: [146, 74] },
-    { id: 'board', name: '전광판 · 성적표 열기', x: 62, y: 60, w: 68, h: 11, stand: [96, 76] },
-    { id: 'rack', name: '서버랙 · 콜 기록', x: 171, y: 11, w: 18, h: 30, stand: [168, 44] },
-    { id: 'onair', name: '방송국 · 주간 발행', x: 3, y: 60, w: 20, h: 7, stand: [24, 70] },
+    { id: 'board', name: '전광판 · SNS 성적표', x: 62, y: 60, w: 68, h: 11, stand: [96, 76] },
+    { id: 'rack', name: '서버랙 · 진행 현황', x: 171, y: 11, w: 18, h: 30, stand: [168, 44] },
+    { id: 'onair', name: '방송국 · 발행 기록', x: 3, y: 60, w: 20, h: 7, stand: [24, 70] },
     { id: 'desk', name: '대표 책상 · 결재함', x: 7, y: 17, w: 24, h: 13, stand: [19, 41] },
-    { id: 'whiteboard', name: '화이트보드 · 업무 보드', x: 40, y: 10, w: 34, h: 10, stand: [57, 30] },
+    { id: 'whiteboard', name: '화이트보드 · 진행 현황', x: 40, y: 10, w: 34, h: 10, stand: [57, 30] },
     { id: 'arcade', name: '오락기 · 개미시티', x: 182, y: 70, w: 9, h: 14, stand: [178, 86] },
     { id: 'table', name: '회의 테이블 · 전사 회의', x: 76, y: 85, w: 40, h: 11, stand: [96, 101] }
   ];

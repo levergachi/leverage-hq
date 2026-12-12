@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>레버가치 HQ</title>
-  <meta name="claude:search" content="미국주식 채널을 1인 회사처럼 운영하는 지휘 앱. 픽셀 도트 가상 오피스에서 사장 캐릭터로 돌아다니며 직원과 대화하고, 비서에게 말이나 글로 명령하면 팀별로 배정되어 지시서가 만들어지며, 업무 보드와 대표 결재함으로 보고를 승인하거나 반려한다. 콜 성적표 대시보드도 함께 있다. 심시티 같은 사무실 게임과 칸반 보드, 결재 시스템을 합친 형태.">
-  <meta name="description" content="레버가치 1인 회사 지휘 앱: 가상 오피스, 음성 명령, 업무 보드, 대표 결재함, 콜 성적표">
+  <meta name="claude:search" content="미국주식 SNS 채널을 대표 명령 없이 스스로 돌아가는 회사로 운영하는 지휘 앱. 트렌드 스캔, 자체 기획, 제작, 교차검증, 발행, 반응 학습과 확대로 이어지는 자율 순환 루프를 보여 주고, 반응 좋은 주제를 후속편으로 밀어붙이는 성장 엔진, 진짜 문제만 대표에게 올리는 결정 카드(OK·보류), 픽셀 가상 오피스, 구글 시트 연동을 담았다.">
+  <meta name="description" content="레버가치 오토파일럿 사옥: 자율 순환 루프, 성장 엔진, 대표 결정 카드, 가상 오피스, SNS 성장">
   <meta name="theme-color" content="#ffffff">
   <meta name="color-scheme" content="light">
   <link rel="manifest" href="./manifest.webmanifest">
@@ -29,15 +29,15 @@
       </div>
     </div>
     <nav class="tabs" aria-label="화면 선택">
-      <a href="#home" data-route="home">오피스</a>
-      <a href="#board" data-route="board">보드</a>
-      <a href="#inbox" data-route="inbox">결재 <span class="nbadge" data-badge="inbox" hidden></span></a>
-      <a href="#score" data-route="score">성적표</a>
+      <a href="#live" data-route="live">관제 <span class="nbadge" data-badge="esc" hidden></span></a>
+      <a href="#loop" data-route="loop">루프</a>
+      <a href="#growth" data-route="growth">성장</a>
+      <a href="#office" data-route="office">오피스</a>
     </nav>
     <div class="top-actions">
       <button type="button" class="btn primary cmd-top" data-secretary>
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
-        <span>비서에게 명령</span>
+        <span>레비에게 지시</span>
       </button>
       <button type="button" class="icon-btn gear" data-open-settings aria-label="설정">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1L11 21h4l.4-2.9a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5L19.4 13ZM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z" transform="translate(-1 0)"/></svg>
@@ -54,27 +54,27 @@
   </div>
 
   <main>
-    <section id="view-home" class="view" hidden></section>
-    <section id="view-board" class="view" hidden></section>
-    <section id="view-inbox" class="view" hidden></section>
-    <section id="view-score" class="view" hidden></section>
+    <section id="view-live" class="view" hidden></section>
+    <section id="view-loop" class="view" hidden></section>
+    <section id="view-growth" class="view" hidden></section>
+    <section id="view-office" class="view" hidden></section>
   </main>
 
   <nav class="tabbar" aria-label="화면 선택">
-    <a href="#home" data-route="home">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 4h8v7H3V4Zm10 0h8v4h-8V4ZM3 13h8v7H3v-7Zm10-3h8v10h-8V10Z"/></svg><span>오피스</span>
+    <a href="#live" data-route="live">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-7-7V3Zm1 0v8h8a8 8 0 0 0-8-8Z"/></svg><span>관제</span><i class="nbadge" data-badge="esc" hidden></i>
     </a>
-    <a href="#board" data-route="board">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 4h5v16H3V4Zm6.5 0h5v11h-5V4ZM16 4h5v7h-5V4Z"/></svg><span>보드</span>
+    <a href="#loop" data-route="loop">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 4a8 8 0 0 1 7.7 6H22l-3.5 4L15 10h2.6A6 6 0 0 0 6.3 9.3L4.6 8.2A8 8 0 0 1 12 4Zm-7.7 10H2l3.5-4L9 14H6.4a6 6 0 0 0 11.3.7l1.7 1.1A8 8 0 0 1 4.3 14Z"/></svg><span>루프</span>
     </a>
-    <button type="button" class="fab" data-secretary aria-label="비서에게 명령 (음성 가능)">
+    <button type="button" class="fab" data-secretary aria-label="레비에게 지시 (음성 가능)">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
     </button>
-    <a href="#inbox" data-route="inbox">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h16l1 9v7H3v-7l1-9Zm1.8 2-.7 6H9a3 3 0 0 0 6 0h3.9l-.7-6H5.8Z"/></svg><span>결재</span><i class="nbadge" data-badge="inbox" hidden></i>
+    <a href="#growth" data-route="growth">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 17l6-6 4 4 7-7v4h2V4h-8v2h4l-5 5-4-4-8 8z"/></svg><span>성장</span>
     </a>
-    <a href="#score" data-route="score">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 20V10h3v10H4Zm6 0V4h3v16h-3Zm6 0v-7h3v7h-3Z"/></svg><span>성적표</span>
+    <a href="#office" data-route="office">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 4h8v7H3V4Zm10 0h8v4h-8V4ZM3 13h8v7H3v-7Zm10-3h8v10h-8V10Z"/></svg><span>오피스</span>
     </a>
   </nav>
 
@@ -107,14 +107,18 @@
   <script src="./js/data.js"></script>
   <script src="./js/storage.js"></script>
   <script src="./js/ui.js"></script>
-  <script src="./js/charts.js"></script>
-  <script src="./js/scorecard.js"></script>
   <script src="./js/hq-config.js"></script>
   <script src="./js/store.js"></script>
+  <script src="./js/auto.js"></script>
   <script src="./js/command.js"></script>
   <script src="./js/secretary.js"></script>
   <script src="./js/voice.js"></script>
   <script src="./js/office.js"></script>
+  <script src="./js/parts.js"></script>
+  <script src="./js/live.js"></script>
+  <script src="./js/loop.js"></script>
+  <script src="./js/growth.js"></script>
+  <script src="./js/brief.js"></script>
   <script src="./js/hq.js"></script>
   <script src="./js/app.js"></script>
 </body>

@@ -73,5 +73,10 @@
 
   function stopSpeak() { if (canSpeak()) window.speechSynthesis.cancel(); }
 
-  window.LHQVoice = { supported, listen, stop, canSpeak, speak, stopSpeak };
+  function koVoice() {
+    if (!canSpeak()) return null;
+    return window.speechSynthesis.getVoices().find((x) => /^ko/i.test(x.lang)) || null;
+  }
+
+  window.LHQVoice = { supported, listen, stop, canSpeak, speak, stopSpeak, speakable, koVoice };
 })();

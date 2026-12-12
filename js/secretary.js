@@ -3,7 +3,7 @@
  * 외부 AI 없이 규칙으로 판단하고, 왜 그렇게 배정했는지 이유를 함께 남긴다.
  *  1) 여러 일을 한 번에 말하면 "그리고 / 그 다음 / 끝나면 / 하고 나서 / 줄바꿈"으로 나눈다.
  *  2) 직원 이름이 나오면 그 직원에게, 없으면 팀별 단어 점수로 팀을 고르고 팀장에게 맡긴다.
- *  3) 우선순위·마감·자율성은 문장 전체와 각 부분에서 읽는다.
+ *  3) 우선순위·마감은 문장 전체와 각 부분에서 읽는다. 만들고 올리는 일은 한 건(5단계: 제작·배포)으로 처리한다.
  */
 (function () {
   'use strict';
@@ -46,20 +46,6 @@
       let team;
       let agent;
       let reason;
-      const ranked0 = scoreTeams(part);
-      const makeScore = (ranked0.find((r) => r.id === 'make') || {}).score || 0;
-      const uploads = /올려|업로드|게시|발행/.test(part);
-      const namedTeam = named ? agentOf(named.agent).dept : null;
-      // 만들고 올리는 일은 제작팀(제작)과 SNS채널팀(게시)으로 나눠 맡긴다
-      if (makeScore > 0 && uploads && (!namedTeam || namedTeam === 'sns' || namedTeam === 'make')) {
-        const maker = namedTeam === 'make' ? named.agent : pickMember('make', part);
-        const poster = namedTeam === 'sns' ? named.agent : pickMember('sns', part);
-        const base = { priority: p.priority !== '보통' ? p.priority : whole.priority, autonomy: p.autonomy !== '확인 후' ? p.autonomy : whole.autonomy, due: p.due || whole.due };
-        items.push(Object.assign({ text: `[제작] ${p.text || part}`, dept: 'make', agent: maker, reason: `제작과 게시가 함께 있어 나눔 · 제작은 ${agentOf(maker).name}` }, base));
-        items.push(Object.assign({ text: `[게시] ${p.text || part} (제작본 받아서 게시)`, dept: 'sns', agent: poster, reason: `게시는 ${agentOf(poster).name}` }, base));
-        prev = 'sns';
-        return;
-      }
       if (named) {
         agent = named.agent;
         team = agentOf(agent).dept;

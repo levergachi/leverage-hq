@@ -4,7 +4,7 @@
  * - 캐시 우선으로 즉시 보여 주고, 뒤에서 네트워크로 새 파일을 받아 다음 실행에 반영한다.
  * - data.js 등을 고친 뒤 바로 반영하려면 아래 VERSION 숫자를 올린다.
  */
-const VERSION = 'lhq-v2.4.0';
+const VERSION = 'lhq-v3.0.0';
 const ASSETS = [
   './',
   './index.html',
@@ -14,14 +14,18 @@ const ASSETS = [
   './js/data.js',
   './js/storage.js',
   './js/ui.js',
-  './js/charts.js',
-  './js/scorecard.js',
   './js/hq-config.js',
   './js/store.js',
+  './js/auto.js',
   './js/command.js',
   './js/secretary.js',
   './js/voice.js',
   './js/office.js',
+  './js/parts.js',
+  './js/live.js',
+  './js/loop.js',
+  './js/growth.js',
+  './js/brief.js',
   './js/hq.js',
   './js/app.js',
   './icon-192.png',
@@ -68,5 +72,22 @@ self.addEventListener('fetch', (event) => {
       return hit;
     }
     return network;
+  })());
+});
+
+// 결정 알림을 누르면 앱을 열고 그 결정 카드로 이동
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = abs((event.notification.data && event.notification.data.url) || './#live');
+  event.waitUntil((async () => {
+    const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of list) {
+      if (c.url.startsWith(self.registration.scope)) {
+        await c.focus();
+        c.postMessage({ goto: new URL(target).hash });
+        return;
+      }
+    }
+    await self.clients.openWindow(target);
   })());
 });

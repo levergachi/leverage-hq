@@ -1,7 +1,7 @@
 /*
  * 말이나 글로 내린 명령을 해석한다. 외부 AI를 부르지 않고 규칙으로만 처리한다.
- * 예) "뮤즈, SOXL 적립 검증 기획안 금요일까지 급하게"
- *   → 담당 뮤즈(기획팀), 우선순위 높음, 마감 이번 금요일, 자율성 확인 후
+ * 예) "뮤즈, 원복 계산 쇼츠 기획안 금요일까지 급하게"
+ *   → 담당 뮤즈(기획팀), 우선순위 높음, 마감 이번 금요일
  */
 (function () {
   'use strict';
@@ -57,9 +57,9 @@
     if (!t) return { intent: 'empty' };
     const short = t.length <= 18;
 
-    if (short && /(성적표|성적)\s*(보여|열어|확인|$)/.test(t)) return { intent: 'nav', route: 'score', label: '성적표 열기' };
-    if (short && /결재\s*함|결재\s*(보여|열어|확인)/.test(t)) return { intent: 'nav', route: 'inbox', label: '결재함 열기' };
-    if (short && /(보드|할\s*일\s*목록|업무\s*목록)\s*(보여|열어|$)/.test(t)) return { intent: 'nav', route: 'board', label: '보드 열기' };
+    if (short && /(성적표|성적|성장)\s*(보여|열어|확인|$)/.test(t)) return { intent: 'nav', route: 'growth', label: '성장 화면 열기' };
+    if (short && /(결재\s*함|결정\s*함|관제)\s*(보여|열어|확인|$)?/.test(t) && /보여|열어|확인|함$|관제/.test(t)) return { intent: 'nav', route: 'live', label: '관제 열기' };
+    if (short && /(보드|루프|할\s*일\s*목록|업무\s*목록|진행\s*현황|파이프\s*라인)\s*(보여|열어|$)/.test(t)) return { intent: 'nav', route: 'loop', label: '루프 열기' };
     if (/회의/.test(t) && /(소집|열어|시작|모여|모아)/.test(t)) {
       const hit = CFG.aliases.find((a) => a.re.test(t.replace(/회의.*/, '')));
       return { intent: 'meeting', dept: hit && !/전사|전원|모두|다/.test(t) ? hit.dept : null, label: '회의 소집' };
