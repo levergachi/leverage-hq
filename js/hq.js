@@ -102,8 +102,10 @@
     document.body.classList.add('sheet-open');
     $('sheetBody').scrollTop = 0;
   }
+  // 업무 상세의 입력칸을 고치는 중에는 시트를 다시 그리지 않는다 (다음 칸을 누르는 순간 그 칸이 교체돼 값이 날아가는 것 방지)
+  let holdSheet = false;
   function refreshSheet(clearIds) {
-    if ($('sheet').hidden || !sheetRender) return;
+    if (holdSheet || $('sheet').hidden || !sheetRender) return;
     const body = $('sheetBody');
     const vals = keepValues(body);
     (clearIds || []).forEach((id) => { delete vals[id]; });
@@ -126,7 +128,7 @@
   /* ---------- 홈 ---------- */
   function homeShell() {
     return `<section class="section office-sec">
-      <div class="office-top"><h2>레버가치 HQ 오피스</h2><div id="hud" class="hud"></div></div>
+      <div class="office-top"><h2>오피스</h2><div id="hud" class="hud"></div></div>
       <div class="office-wrap" id="officeWrap"></div>
       <div class="near-bar" id="nearBar"></div>
       <div class="office-ctl">
@@ -134,7 +136,7 @@
         <button type="button" class="btn" data-brief>브리핑 듣기</button>
         <div class="seg" role="group" aria-label="조명" id="daySeg"></div>
       </div>
-      <div class="dept-chips" id="deptChips"></div>
+      <div class="dept-chips" aria-label="대표와 팀 현황" id="deptChips"></div>
     </section>
     <div class="grid2" id="homeDyn"></div>`;
   }
@@ -146,7 +148,7 @@
 
   function chipsHtml() {
     const p = pending().length;
-    const ceo = `<button type="button" class="dept-chip" data-open-today>${av('ceo')}<span><b>레가 대표</b><small>결재 대기 ${p}건</small></span></button><button type="button" class="dept-chip sec" data-secretary>${av('sec')}<span><b>비서실장 레비</b><small>명령은 여기로</small></span></button>`;
+    const ceo = `<button type="button" class="dept-chip" data-open-today>${av('ceo')}<span><b>레가 대표</b><small>결재 대기 ${p}건</small></span></button><button type="button" class="dept-chip sec" data-secretary>${av('sec')}<span><b>비서실장 레비</b><small>업무 지시하기</small></span></button>`;
     return ceo + CFG.teams.map((d) => {
       const s = deptStatus(d.id);
       const mine = tasks().filter((t) => t.dept === d.id);
@@ -229,7 +231,7 @@
     if (a && a.id === 'sec') { el.innerHTML = `<span>${av('sec', 'sm')}<b>레비 실장</b> 옆입니다</span><div class="btn-row"><button type="button" class="btn primary" data-secretary>비서에게 명령</button></div>`; return; }
     el.innerHTML = a
       ? `<span>${av(a.id, 'sm')}<b>${esc(a.name)}</b> 옆에 있습니다</span><div class="btn-row"><button type="button" class="btn primary" data-talk="${a.id}">대화하기</button><button type="button" class="btn" data-open-cmd="${a.dept}" data-agent="${a.id}">지시</button></div>`
-      : '<span class="muted">바닥을 누르면 걸어가고, 직원을 누르면 대화합니다. 커피머신·전광판·서버랙·방송국·오락기도 눌러 보세요. PC는 방향키·WASD.</span>';
+      : '<span class="muted">바닥을 눌러 이동하고 직원이나 사물을 눌러 보세요.<em>방향키 · WASD</em></span>';
   }
 
   function onPick(p) {
@@ -264,7 +266,7 @@
       <span class="lvl">Lv.${lvl} ${esc(CFG.levels[lvl - 1])}</span>
       <span class="xp" aria-hidden="true"><i style="width:${prog}%"></i></span>
       <small class="num">${g.xp} XP</small>
-      <span class="chip">출근 <b class="num">${g.streak}</b>일 연속</span>
+      <span class="chip"><b class="num">${g.streak}</b>일 출근</span>
       <span class="chip">배지 <b class="num">${g.badges.length}</b></span>
     </button>`;
   }
@@ -549,7 +551,7 @@
       return `<button type="button" data-filter="${id}" class="${board.filter === id ? 'on' : ''}" aria-pressed="${board.filter === id}">${label} <small>${n}</small></button>`;
     };
     r.innerHTML = `<section class="section">
-      <div class="section-head"><div><h2>업무 보드</h2><p>할 일 → 진행 중 → 결재 대기 → 완료. 버튼으로 옮깁니다</p></div>
+      <div class="section-head"><div><h2>업무 보드</h2><p>업무를 선택해 단계를 변경하세요</p></div>
         <button type="button" class="btn primary" data-open-cmd>새 명령</button></div>
       <div class="seg wrap" role="group" aria-label="부서 필터">${fb('all', '전체')}${CFG.teams.map((d) => fb(d.id, SHORT[d.id])).join('')}</div>
       <div class="seg col-tabs" role="group" aria-label="단계 선택">${Store.COLS.map((c) => `<button type="button" data-colview="${c.id}" class="${board.col === c.id ? 'on' : ''}">${c.name} <small>${sorted(c.id).length}</small></button>`).join('')}</div>
@@ -876,7 +878,7 @@
   const shortTitle = (a) => a.title.replace(/^[^·]*팀장\s*·\s*/, '');
   function orgHtml() {
     return `<section class="section span-all">
-      <div class="section-head"><div><h2>조직도</h2><p>대표 레가 → 비서실장 레비 → 4개 팀. 이름을 누르면 대화합니다</p></div>
+      <div class="section-head"><div><h2>조직도</h2><p>이름을 눌러 바로 대화하세요</p></div>
       <button type="button" class="btn primary" data-secretary>비서에게 명령</button></div>
       <div class="org2">
         <div class="org-top">
@@ -990,7 +992,7 @@
       <div class="talk-input">
         <button type="button" class="icon-btn mic-mini ${listening ? 'on' : ''}" data-mic="secText" aria-label="음성으로 명령">${MIC_SVG}</button>
         <label class="sr-only" for="secText">비서에게 명령</label>
-        <textarea id="secText" rows="2" placeholder="예: 엔비디아 판정편 숫자 검증하고 그리고 쇼츠로 만들어서 인스타에 올려"></textarea>
+        <textarea id="secText" rows="2" placeholder="예: 엔비디아 판정편 숫자 검증해 줘"></textarea>
         <button type="button" class="btn primary" data-sec-send>보내기</button>
       </div>
     </div>`;
@@ -1165,9 +1167,10 @@
     if (el.id === 'cmdAgent' && cmdDraft) { cmdDraft.agent = el.value || null; cmdDraft.touched.add('agent'); return; }
     if (el.id === 'cmdDue' && cmdDraft) { cmdDraft.due = el.value || null; cmdDraft.touched.add('due'); return; }
     if (el.id === 'tDept') return Store.updateTask(el.dataset.id, { dept: el.value });
-    if (el.id === 'tAgent') return Store.updateTask(el.dataset.id, { agent: el.value || null });
-    if (el.id === 'tDue') return Store.updateTask(el.dataset.id, { due: el.value || null });
-    if (el.id === 'tText') return Store.updateTask(el.dataset.id, { text: el.value });
+    const hold = (fn) => { holdSheet = true; try { return fn(); } finally { holdSheet = false; } };
+    if (el.id === 'tAgent') return hold(() => Store.updateTask(el.dataset.id, { agent: el.value || null }));
+    if (el.id === 'tDue') return hold(() => Store.updateTask(el.dataset.id, { due: el.value || null }));
+    if (el.id === 'tText') return hold(() => Store.updateTask(el.dataset.id, { text: el.value }));
     if (el.id === 'importFile' && el.files && el.files[0]) {
       const file = el.files[0];
       el.value = '';
