@@ -102,10 +102,8 @@
     document.body.classList.add('sheet-open');
     $('sheetBody').scrollTop = 0;
   }
-  // 업무 상세의 입력칸을 고치는 중에는 시트를 다시 그리지 않는다 (다음 칸을 누르는 순간 그 칸이 교체돼 값이 날아가는 것 방지)
-  let holdSheet = false;
   function refreshSheet(clearIds) {
-    if (holdSheet || $('sheet').hidden || !sheetRender) return;
+    if ($('sheet').hidden || !sheetRender) return;
     const body = $('sheetBody');
     const vals = keepValues(body);
     (clearIds || []).forEach((id) => { delete vals[id]; });
@@ -192,6 +190,7 @@
         </div>
         <p class="note">메인 콜 ${f.mainCalls} · 채점 ${f.scored} · 진행중 ${f.open} / 반기 적중률 ${SC.halves.map((h) => pct(h.hitRate)).join(' → ')}</p>
       </section>
+      ${routineHtml()}
       ${publishHtml(true)}
       ${metricsHtml()}`;
   }
@@ -212,6 +211,7 @@
       office = window.LHQOffice.mount($('officeWrap'), {
         getStatus: deptStatus,
         getDayMode: () => st().settings.dayMode,
+        getCharScale: () => charScaleValue(),
         getPending: () => pending().length,
         isActive: () => route === 'home',
         keysAllowed: () => $('modal').hidden,
@@ -224,6 +224,14 @@
   }
 
   let nearAgent = null;
+  const CHAR_KEY = 'lhq.charScale';
+  function charScaleValue() {
+    try { const v = Number(localStorage.getItem(CHAR_KEY)); return v > 0 ? v : 0.7; } catch (e) { return 0.7; }
+  }
+  function charSegHtml() {
+    const v = charScaleValue();
+    return [[0.7, '작게'], [1, '보통']].map(([n, l]) => `<button type="button" data-charscale="${n}" class="${Math.abs(v - n) < 0.01 ? 'on' : ''}" aria-pressed="${Math.abs(v - n) < 0.01}">${l}</button>`).join('');
+  }
   function renderNear() {
     const el = $('nearBar');
     if (!el) return;
@@ -231,7 +239,7 @@
     if (a && a.id === 'sec') { el.innerHTML = `<span>${av('sec', 'sm')}<b>레비 실장</b> 옆입니다</span><div class="btn-row"><button type="button" class="btn primary" data-secretary>비서에게 명령</button></div>`; return; }
     el.innerHTML = a
       ? `<span>${av(a.id, 'sm')}<b>${esc(a.name)}</b> 옆에 있습니다</span><div class="btn-row"><button type="button" class="btn primary" data-talk="${a.id}">대화하기</button><button type="button" class="btn" data-open-cmd="${a.dept}" data-agent="${a.id}">지시</button></div>`
-      : '<span class="muted">바닥을 눌러 이동하고 직원이나 사물을 눌러 보세요.<em>방향키 · WASD</em></span>';
+      : '<span class="muted">바닥을 눌러 이동, 직원을 누르면 대화. 커피머신·전광판·서버랙·ON AIR·오락기도 눌러 보세요.<em>방향키 · WASD</em></span>';
   }
 
   function onPick(p) {
@@ -860,10 +868,12 @@
   function openSettings() {
     openSheet('설정', () => `<div class="settings">
       <div class="field"><span>조명</span><div class="seg">${daySegHtml()}</div></div>
+      <div class="field"><span>캐릭터</span><div class="seg">${charSegHtml()}</div></div>
       <h4>저장</h4>
-      <p class="muted small">저장 위치: ${esc(window.LHQStorage.label())}. 폰과 PC는 자동으로 공유되지 않습니다. 옮길 때는 내보내기 후 다른 기기에서 가져오기를 쓰세요.</p>
+      <p class="muted small">저장 위치: ${esc(window.LHQStorage.label())}. ${sheetsCfg() ? '백업이 필요하면 내보내기로 파일을 받아 두세요.' : '폰과 PC는 자동으로 공유되지 않습니다. 아래 구글 시트 동기화를 켜거나, 내보내기 후 다른 기기에서 가져오기를 쓰세요.'}</p>
       <div class="btn-row"><button type="button" class="btn" data-act="export">내보내기</button><button type="button" class="btn" data-act="import">가져오기</button><button type="button" class="btn ghost danger-text" data-act="reset">초기화</button></div>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
+      ${sheetsHtml()}
       <h4>음성</h4>
       <p class="muted small">바로 받아쓰기: ${Voice.supported() ? '지원' : '미지원 (키보드 마이크 사용)'} · 음성 읽기: ${Voice.canSpeak() ? '지원' : '미지원'}</p>
       <h4>앱으로 설치</h4>
@@ -873,6 +883,50 @@
   }
 
   function ymd() { return today().replace(/-/g, ''); }
+
+  /* ---------- 오늘의 루틴 ---------- */
+  function routineHtml() {
+    const done = Store.routineToday();
+    const n = done.length;
+    const all = CFG.routine.length;
+    return `<section class="section" id="routineSec">
+      <div class="section-head"><div><h2>오늘의 루틴</h2><p>매일 하는 기본기 · ${n}/${all}</p></div>${n === all ? '<span class="badge ok">오늘 완료</span>' : ''}</div>
+      <div class="track big"><span class="fill ${n === all ? 'ok' : 'acc'}" style="left:0;width:${(n / all) * 100}%"></span></div>
+      <div class="routine">${CFG.routine.map((r) => {
+        const on = done.includes(r.id);
+        return `<button type="button" class="rt ${on ? 'on' : ''}" data-routine="${r.id}" aria-pressed="${on}"><span class="box" aria-hidden="true">${on ? '✓' : ''}</span>${esc(r.label)}</button>`;
+      }).join('')}</div>
+    </section>`;
+  }
+
+  /* ---------- 구글 시트 연동 ---------- */
+  const SHEETS_KEY = 'lhq.sheets';
+  function sheetsCfg() { try { return JSON.parse(localStorage.getItem(SHEETS_KEY) || 'null'); } catch (e) { return null; } }
+  function sheetsHtml() {
+    const cfg = sheetsCfg();
+    const sy = window.LHQSync || {};
+    const stText = { ok: '정상', saving: '저장 중', error: '저장 실패(이 기기에는 저장됨)', offline: '시트에 닿지 않음(이 기기 기록 사용)' }[sy.state] || '확인 전';
+    if (cfg) {
+      return `<h4>구글 시트 동기화 <span class="badge ok">연결됨</span></h4>
+        <p class="muted small">상태: ${esc(stText)}${sy.at ? ' · ' + esc(U.fmtTime(sy.at)) : ''}${sy.msg ? ' · ' + esc(sy.msg) : ''}</p>
+        <p class="muted small">폰과 PC가 같은 시트를 씁니다. 처음 연결한 기기는 시트에 있는 기록을 받아오고, 시트가 비어 있으면 이 기기 기록을 올립니다. 저장은 이 기기에 먼저 되고, 1초 남짓 뒤 시트에 올라갑니다. 앱을 다시 열면 더 최근 기록을 받아옵니다.</p>
+        <div class="btn-row"><button type="button" class="btn" data-sheets-sync>지금 동기화</button><button type="button" class="btn ghost danger-text" data-sheets-off>연결 해제</button></div>`;
+    }
+    return `<h4>구글 시트 동기화 <span class="badge thin">꺼짐</span></h4>
+      <p class="muted small">연결하면 폰과 PC 기록이 하나로 합쳐집니다. 구글 시트에 Apps Script를 한 번 배포해야 합니다(README의 "시트 동기화" 순서).</p>
+      <label class="frow"><span>웹 앱 주소 (…/exec)</span><input type="url" id="sheetsUrl" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label>
+      <label class="frow"><span>토큰 (HQ_TOKEN에 넣은 값)</span><input type="password" id="sheetsToken" autocomplete="off"></label>
+      <div class="btn-row"><button type="button" class="btn" data-sheets-test>연결 테스트</button><button type="button" class="btn primary" data-sheets-save>연결하기</button></div>
+      <p class="muted small">주소와 토큰은 이 기기 브라우저에만 저장되고 코드나 깃허브에는 들어가지 않습니다.</p>`;
+  }
+  function sheetsInput() {
+    const endpoint = (($('sheetsUrl') || {}).value || '').trim();
+    const token = (($('sheetsToken') || {}).value || '').trim();
+    const okUrl = /^https:\/\/script\.google(usercontent)?\.com\//.test(endpoint) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(endpoint);
+    if (!okUrl) { U.toast('Apps Script 웹 앱 주소(https://script.google.com/…/exec)를 넣어 주세요', 'warn', 3500); return null; }
+    if (token.length < 8) { U.toast('토큰은 8자 이상이어야 합니다', 'warn'); return null; }
+    return { endpoint, token };
+  }
 
   /* ---------- 조직도 ---------- */
   const shortTitle = (a) => a.title.replace(/^[^·]*팀장\s*·\s*/, '');
@@ -903,7 +957,8 @@
     const late = open.filter(isOverdue).length;
     const due = open.filter((t) => t.due === today()).length;
     const blocked = CFG.teams.filter((t) => deptStatus(t.id) === '막힘');
-    return `결재 대기 ${pending().length}건, 진행 중 ${open.filter((t) => t.col === 'doing').length}건, 할 일 ${open.filter((t) => t.col === 'todo').length}건${late ? `, 마감 지남 ${late}건` : ''}${due ? `, 오늘 마감 ${due}건` : ''}.${blocked.length ? ` 막힌 팀: ${blocked.map((t) => t.name).join(', ')}.` : ''}`;
+    const rd = Store.routineToday().length;
+    return `오늘 루틴 ${rd}/${CFG.routine.length}. 결재 대기 ${pending().length}건, 진행 중 ${open.filter((t) => t.col === 'doing').length}건, 할 일 ${open.filter((t) => t.col === 'todo').length}건${late ? `, 마감 지남 ${late}건` : ''}${due ? `, 오늘 마감 ${due}건` : ''}.${blocked.length ? ` 막힌 팀: ${blocked.map((t) => t.name).join(', ')}.` : ''}`;
   }
 
   function secGreet() {
@@ -1052,6 +1107,39 @@
     if (d.meeting) return callMeeting(d.meeting === 'all' ? null : d.meeting);
     if (d.endMeeting !== undefined) { closeSheet(); return; }
     if (d.brief !== undefined) return speakBriefing(d.brief || null);
+    if (d.routine) { Store.toggleRoutine(d.routine); return; }
+    if (d.sheetsTest !== undefined || d.sheetsSave !== undefined) {
+      const cfg = sheetsInput();
+      if (!cfg) return;
+      try {
+        const r = await window.LHQStorage.ping(cfg);
+        if (d.sheetsTest !== undefined) { U.toast(`연결 성공: ${r.sheet || '시트'}`); return; }
+        localStorage.setItem(SHEETS_KEY, JSON.stringify(cfg));
+        localStorage.setItem('lhq.sheets.first', '1');
+        U.toast('연결했습니다. 동기화를 시작합니다');
+        setTimeout(() => location.reload(), 700);
+      } catch (e) { U.toast('연결 실패: ' + e.message, 'err', 4500); }
+      return;
+    }
+    if (d.sheetsSync !== undefined) {
+      const ad = window.LHQStorage.current();
+      if (!ad.pull) return;
+      try {
+        const rem = await ad.pull(Store.KEY);
+        if (rem && String(rem.updatedAt || '') > String(st().updatedAt || '')) { Store.applyRemote(rem); U.toast('다른 기기의 최신 기록을 불러왔습니다'); }
+        else { await ad.save(Store.KEY, st()); await ad.flush(); U.toast('시트에 최신 기록을 올렸습니다'); }
+        refreshSheet();
+      } catch (e) { U.toast('동기화 실패: ' + e.message, 'err', 4000); }
+      return;
+    }
+    if (d.sheetsOff !== undefined) {
+      const ok = await U.confirmModal({ title: '시트 연결 해제', body: '이 기기는 다시 이 브라우저에만 저장합니다.\n시트에 있는 기록은 지워지지 않습니다.', okText: '해제' });
+      if (!ok) return;
+      try { localStorage.removeItem(SHEETS_KEY); } catch (e) { /* 무시 */ }
+      location.reload();
+      return;
+    }
+    if (d.charscale) { try { localStorage.setItem(CHAR_KEY, d.charscale); } catch (e) { /* 저장 불가 */ } if (office) office.refresh(); refreshSheet(); U.toast(Number(d.charscale) < 1 ? '캐릭터를 작게 보여 줍니다' : '캐릭터를 원래 크기로 보여 줍니다'); return; }
     if (d.daymode) { Store.setDayMode(d.daymode); if (office) office.refresh(); return; }
     if (d.status) { Store.setStatus(d.sdept, d.status); return; }
     if (d.filter) { board.filter = d.filter; renderBoard(); return; }
@@ -1167,10 +1255,9 @@
     if (el.id === 'cmdAgent' && cmdDraft) { cmdDraft.agent = el.value || null; cmdDraft.touched.add('agent'); return; }
     if (el.id === 'cmdDue' && cmdDraft) { cmdDraft.due = el.value || null; cmdDraft.touched.add('due'); return; }
     if (el.id === 'tDept') return Store.updateTask(el.dataset.id, { dept: el.value });
-    const hold = (fn) => { holdSheet = true; try { return fn(); } finally { holdSheet = false; } };
-    if (el.id === 'tAgent') return hold(() => Store.updateTask(el.dataset.id, { agent: el.value || null }));
-    if (el.id === 'tDue') return hold(() => Store.updateTask(el.dataset.id, { due: el.value || null }));
-    if (el.id === 'tText') return hold(() => Store.updateTask(el.dataset.id, { text: el.value }));
+    if (el.id === 'tAgent') return Store.updateTask(el.dataset.id, { agent: el.value || null });
+    if (el.id === 'tDue') return Store.updateTask(el.dataset.id, { due: el.value || null });
+    if (el.id === 'tText') return Store.updateTask(el.dataset.id, { text: el.value });
     if (el.id === 'importFile' && el.files && el.files[0]) {
       const file = el.files[0];
       el.value = '';
@@ -1226,6 +1313,7 @@
       if (e.type === 'badge') { U.toast(`배지 획득: ${e.name}`, 'ok', 3500); if (office) office.celebrate(); }
       if (e.type === 'goal') { U.toast('이번 주 발행 목표 달성!', 'ok', 4000); if (office) office.celebrate(); }
       if (e.type === 'approve' && office) office.celebrate();
+      if (e.type === 'routine') { U.toast('오늘의 루틴 완료!', 'ok', 3500); if (office) office.celebrate(); }
       if (e.type === 'report') {
         const a = e.task.agent ? agentOf(e.task.agent) : null;
         secChat.push({ who: 'them', text: `보고 접수: ${e.task.code} ${e.task.text} (${a ? a.name : deptName(e.task.dept)}). 결재함에 올렸습니다.`, actions: [chipBtn(`data-task="${e.task.id}"`, '보고 보기'), chipBtn('data-route-go="inbox"', '결재함')] });

@@ -22,6 +22,7 @@ const KPI_SCORE_RANGE = 'P12:Q23'; // 콜 성적(자동) 블록
 function doGet(e) {
   const p = (e && e.parameter) || {};
   if (!checkToken_(p.token)) return json_({ ok: false, error: 'unauthorized' });
+  if (p.action === 'ping') return json_({ ok: true, sheet: SpreadsheetApp.getActive().getName() });
   if (p.action === 'load') return json_({ ok: true, value: readKey_(p.key) });
   if (p.action === 'scorecard') return json_({ ok: true, value: readScorecard_() });
   return json_({ ok: false, error: 'unknown action' });

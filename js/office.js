@@ -15,7 +15,6 @@
   const HALL_Y = 53;
   const FPS = 12;
   const SPEED = 24; // 논리 픽셀/초
-  const SEP = 10; // 직원끼리 이 거리보다 가까우면 서로 밀어낸다
 
   const ZONES = [
     { id: 'ceo', name: '대표실·비서실', short: '대표실', x: 0, y: 10, w: 38, h: 38, door: 19, top: true, f: ['#e3c89f', '#dcc094'] },
@@ -365,6 +364,7 @@
     const keys = new Set();
     const confetti = [];
 
+    const charScale = () => { const v = opts.getCharScale ? Number(opts.getCharScale()) : 1; return v > 0.4 && v <= 1 ? v : 1; };
     const statusOf = (dept) => (dept ? opts.getStatus(dept) : '가동');
     const isNight = () => {
       const m = opts.getDayMode();
@@ -378,7 +378,7 @@
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 3);
       const cssW = Math.max(200, wrap.clientWidth);
-      const maxH = Math.max(220, Math.min(window.innerHeight * 0.62, 600));
+      const maxH = Math.max(220, Math.min(window.innerHeight * 0.72, 760));
       ds = Math.floor((cssW * dpr) / W);
       ds = Math.min(ds, Math.floor((maxH * dpr) / H));
       if (ds / dpr < 1.5) ds = (cssW * dpr) / W;
@@ -401,15 +401,6 @@
       return { mode: 'desk', pos: SEATS[ch.a.id] };
     }
 
-    // 배회 목적지는 다른 직원이 가 있거나 향하는 자리를 피해 고른다 (한 자리에 겹쳐 서지 않게)
-    function pickWander(ch) {
-      const taken = chars.filter((o) => o !== ch).map((o) => o.wt).filter(Boolean);
-      const free = WANDER.filter((w) => taken.every((tk) => Math.hypot(tk[0] - w[0], tk[1] - w[1]) > 12));
-      const pool = free.length ? free : WANDER;
-      ch.wt = pool[Math.floor(Math.random() * pool.length)];
-      return ch.wt;
-    }
-
     function plan() {
       chars.forEach((ch) => {
         if (ch.mode === 'dispatch') return;
@@ -418,11 +409,10 @@
         if (key === ch.key) return;
         ch.key = key;
         ch.mode = tg.mode;
-        if (tg.mode !== 'wander') ch.wt = null;
         if (tg.mode === 'player') return;
         ch.after = null;
         if (tg.pos) ch.path = route([ch.x, ch.y], tg.pos);
-        else { ch.path = route([ch.x, ch.y], pickWander(ch)); ch.idle = 1 + Math.random() * 3 + chars.indexOf(ch) * 0.6; }
+        else { ch.path = route([ch.x, ch.y], WANDER[Math.floor(Math.random() * WANDER.length)]); ch.idle = 1 + Math.random() * 3; }
       });
     }
 
@@ -482,43 +472,11 @@
         } else if (ch.mode === 'wander') {
           ch.idle -= dt;
           if (ch.idle <= 0) {
-            ch.path = route([ch.x, ch.y], pickWander(ch));
+            ch.path = route([ch.x, ch.y], WANDER[Math.floor(Math.random() * WANDER.length)]);
             ch.idle = 2 + Math.random() * 4;
           }
         }
       });
-      // 겹침 방지: 문·복도에서 만난 직원끼리 살짝 밀어내 서로 가리지 않게 한다 (회의 착석·대표 조작은 제외)
-      for (let i = 0; i < chars.length; i++) {
-        for (let j = i + 1; j < chars.length; j++) {
-          const a = chars[i];
-          const b = chars[j];
-          const seatedA = !a.path.length && a.mode !== 'wander';
-          const seatedB = !b.path.length && b.mode !== 'wander';
-          if (seatedA && seatedB) continue;
-          let dx = b.x - a.x;
-          let dy = b.y - a.y;
-          const d = Math.hypot(dx, dy);
-          if (d >= SEP) continue;
-          if (d < 0.01) { dx = j % 2 ? 1 : -1; dy = 0.6; } else { dx /= d; dy /= d; }
-          const amt = (SEP - d) * Math.min(1, dt * 12);
-          // 세로 방향(복도 폭)을 우선해 비켜 선다
-          const ox = dx * 0.5;
-          const oy = dy === 0 ? (j % 2 ? 0.6 : -0.6) : dy + (Math.abs(dy) < 0.3 ? (j % 2 ? 0.5 : -0.5) : 0);
-          const ol = Math.hypot(ox, oy) || 1;
-          const mvA = a !== ceo && !seatedA;
-          const mvB = b !== ceo && !seatedB;
-          const share = (mvA ? 1 : 0) + (mvB ? 1 : 0);
-          if (!share) continue;
-          const k2 = amt / share;
-          const nudge = (c, sx, sy) => {
-            const nx = c.x + sx * k2;
-            const ny = c.y + sy * k2;
-            if (walkable(nx, ny)) { c.x = nx; c.y = ny; }
-          };
-          if (mvA) nudge(a, -ox / ol, -oy / ol);
-          if (mvB) nudge(b, ox / ol, oy / ol);
-        }
-      }
       if (meeting && !meeting.done) {
         const arrived = chars.every((ch) => !meeting.seats[ch.a.id] || !ch.path.length);
         if (arrived || t - meeting.start > 9) { meeting.done = true; meeting.resolve(); }
@@ -668,6 +626,10 @@
         const x = Math.round(ch.x);
         const y = Math.round(ch.y);
         const hl = selected === ch.a.id || hover === ch.a.id || (near && near.id === ch.a.id);
+        const seated = ch.mode === 'meet' && !walking;
+        const cs = seated ? 1 : charScale();
+        ctx.save();
+        if (cs !== 1) { ctx.translate(x, y); ctx.scale(cs, cs); ctx.translate(-x, -y); }
         if (hl || ch === ceo) {
           ctx.globalAlpha = ch === ceo ? 0.5 : 0.8;
           px(ctx, x - 6, y, 12, 2, ch === ceo ? '#2dd4bf' : '#f5c542');
@@ -676,8 +638,9 @@
         } else {
           ctx.globalAlpha = 0.18; px(ctx, x - 5, y, 10, 2, '#0f172a'); ctx.globalAlpha = 1;
         }
-        if (ch.mode==='meet' && !walking) ctx.drawImage(frame,x-4,y-9+bob,8,10);
+        if (seated) ctx.drawImage(frame,x-4,y-9+bob,8,10);
         else ctx.drawImage(frame,x-8,y-19+bob);
+        ctx.restore();
       });
 
       if (night) {
@@ -700,9 +663,16 @@
       }
 
       chars.forEach((ch) => {
-        const st = statusOf(ch.a.dept);
         const x = Math.round(ch.x);
         const y = Math.round(ch.y);
+        const cs = ch.mode === 'meet' && !ch.path.length ? 1 : charScale();
+        ctx.save();
+        if (cs !== 1) { ctx.translate(x, y); ctx.scale(cs, cs); ctx.translate(-x, -y); }
+        indicator(ch, x, y);
+        ctx.restore();
+      });
+      function indicator(ch, x, y) {
+        const st = statusOf(ch.a.dept);
         if (notices[ch.a.id] && t < notices[ch.a.id] && Math.sin(t * 8) > -0.4) {
           px(ctx, x - 3, y - 28, 7, 8, '#fde047'); px(ctx, x - 1, y - 20, 2, 1, '#fde047');
           px(ctx, x, y - 27, 1, 4, '#0b0f14'); px(ctx, x, y - 22, 1, 1, '#0b0f14');
@@ -719,7 +689,7 @@
           px(ctx, x, y - 26, 1, 4, '#ef4444'); px(ctx, x, y - 21, 1, 1, '#ef4444');
         }
         if (ch.mode === 'wander' && !ch.path.length) { px(ctx, x + 6, y - 9, 3, 3, '#7c4a1e'); px(ctx, x + 6, y - 9, 3, 1, '#a16207'); px(ctx, x + 9, y - 8, 1, 1, '#7c4a1e'); }
-      });
+      }
       confetti.forEach((p) => px(ctx, Math.round(p.x), Math.round(p.y), 1, 1, p.col));
 
       const lab = Math.max(9, Math.round(3 * k));
@@ -735,11 +705,11 @@
       }
       if (near && !meeting) {
         const n = chars.find((c) => c.a.id === near.id);
-        if (n && !(bubble && bubble.id === n.a.id)) speech('대화하기', n.x, n.y - 20, true);
+        if (n && !(bubble && bubble.id === n.a.id)) speech('대화하기', n.x, n.y - 20 * charScale(), true);
       }
       if (bubble) {
         const b = chars.find((c) => c.a.id === bubble.id);
-        if (b) speech(bubble.text, b.x, b.y - 20, false);
+        if (b) speech(bubble.text, b.x, b.y - 20 * charScale(), false);
       }
     }
 
@@ -781,13 +751,15 @@
         };
         chars.forEach(ch=>{
           const seated=ch.mode==='meet' && !ch.path.length;
-          add(ch.x,ch.y-(seated?5:9),seated?8:16,seated?10:22,{type:'agent',agent:ch.a,ch});
+          const cs=seated?1:charScale(); add(ch.x,ch.y-(seated?5:9*cs),seated?8:16*cs,seated?10:22*cs,{type:'agent',agent:ch.a,ch});
         });
         HOTSPOTS.forEach(h=>add(h.x+h.w/2,h.y+h.h/2,h.w,h.h,{type:'hotspot',hotspot:h}));
         candidates.sort((a,b)=>Number(b.direct)-Number(a.direct) || a.dist-b.dist);
         if(candidates.length) return candidates[0].p;
       }
-      const hits = chars.filter((ch) => wx >= ch.x - 8 && wx <= ch.x + 8 && wy >= ch.y - 20 && wy <= ch.y + 3).sort((a, b) => b.y - a.y);
+      const hw = Math.max(5, 8 * charScale());
+      const hh = 20 * charScale();
+      const hits = chars.filter((ch) => wx >= ch.x - hw && wx <= ch.x + hw && wy >= ch.y - hh && wy <= ch.y + 3).sort((a, b) => b.y - a.y);
       if (hits[0]) return { type: 'agent', agent: hits[0].a, ch: hits[0] };
       const h = HOTSPOTS.find((s) => wx >= s.x && wx <= s.x + s.w && wy >= s.y && wy <= s.y + s.h);
       if (h) return { type: 'hotspot', hotspot: h };

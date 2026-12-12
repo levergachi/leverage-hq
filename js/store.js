@@ -51,6 +51,9 @@
       metrics: { asOf: (r.metrics && r.metrics.asOf) || CFG.metricsAsOf, values: vals, history: hist },
       publish: { week: pub.week, counts, history: Array.isArray(pub.history) ? pub.history.slice(-26) : [], goalHit: Boolean(pub.goalHit) },
       calls: Array.isArray(r.calls) ? r.calls.filter((c) => c && c.ticker).slice(0, 500) : [],
+      routine: r.routine && typeof r.routine.date === 'string' && Array.isArray(r.routine.done)
+        ? { date: r.routine.date, done: r.routine.done.filter((id) => CFG.routine.some((x) => x.id === id)), all: Boolean(r.routine.all) }
+        : { date: '', done: [], all: false },
       game: {
         xp: Number.isFinite(game.xp) ? game.xp : 0,
         streak: Number.isFinite(game.streak) ? game.streak : 0,
@@ -324,6 +327,36 @@
 
     weekKey,
     levelOf,
+    KEY,
+
+    // 다른 기기에서 저장한 기록으로 바꾼다 (저장 시각은 그대로 둔다)
+    applyRemote(raw) {
+      if (!raw || raw.v !== 2) return false;
+      state = normalize(raw);
+      emit();
+      return true;
+    },
+
+    routineToday() {
+      const d = localDate();
+      return state.routine.date === d ? state.routine.done : [];
+    },
+    toggleRoutine(id) {
+      const item = CFG.routine.find((x) => x.id === id);
+      if (!item) return;
+      const d = localDate();
+      if (state.routine.date !== d) state.routine = { date: d, done: [], all: false };
+      const done = state.routine.done;
+      const i = done.indexOf(id);
+      if (i >= 0) { done.splice(i, 1); state.game.xp = Math.max(0, state.game.xp - CFG.xpRule.routine); }
+      else { done.push(id); addXp(CFG.xpRule.routine); }
+      if (done.length === CFG.routine.length && !state.routine.all) {
+        state.routine.all = true;
+        addXp(CFG.xpRule.routineAll);
+        emitEvent({ type: 'routine' });
+      }
+      commit();
+    },
     onEvent(fn) { evSubs.add(fn); return () => evSubs.delete(fn); },
 
     // 하루 첫 접속 = 출근 도장

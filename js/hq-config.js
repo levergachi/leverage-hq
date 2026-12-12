@@ -190,7 +190,16 @@
   ];
 
   const levels = ['1인 창업', '시드', '프리A', '시리즈A', '시리즈B', '시리즈C', '예비 유니콘', '유니콘', '데카콘'];
-  const xpRule = { task: 2, report: 5, approve: 20, publish: 10, weekGoal: 50, call: 5, metrics: 5, checkin: 3 };
+  const xpRule = { task: 2, report: 5, approve: 20, publish: 10, weekGoal: 50, call: 5, metrics: 5, checkin: 3, routine: 2, routineAll: 10 };
+
+  // 매일 반복하는 인플루언서 루틴 (구독자 성장의 기본기)
+  const routine = [
+    { id: 'signal', label: '신호봇 오늘 신호 확인' },
+    { id: 'post', label: '블로그·카페 글 1편' },
+    { id: 'short', label: '쇼츠·릴스 1편' },
+    { id: 'reply', label: '댓글·DM 답장' },
+    { id: 'call', label: '콜 기록 남기기' }
+  ];
   const badges = {
     first_approve: '첫 결재',
     week_goal: '주간 발행 목표 달성',
@@ -218,5 +227,5 @@
     ];
   }
 
-  window.LHQ_CONFIG = { teams, agents, aliases, deptColors, autonomyRule, handoff, baseline, seedTasks, voice, metrics, metricsAsOf, publish, levels, xpRule, badges, insights };
+  window.LHQ_CONFIG = { routine, teams, agents, aliases, deptColors, autonomyRule, handoff, baseline, seedTasks, voice, metrics, metricsAsOf, publish, levels, xpRule, badges, insights };
 })();

@@ -84,11 +84,87 @@
     };
   }
 
+  function withTimeout(promise, ms) {
+    return Promise.race([promise, new Promise((_, rej) => setTimeout(() => rej(new Error('응답 시간 초과')), ms))]);
+  }
+
+  // 연결 테스트: Apps Script가 응답하고 토큰이 맞는지 확인
+  async function ping({ endpoint, token }) {
+    const url = endpoint + '?action=ping&token=' + encodeURIComponent(token);
+    const res = await withTimeout(fetch(url), 10000);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error === 'unauthorized' ? '토큰이 맞지 않습니다' : (json.error || '응답 오류'));
+    return json;
+  }
+
+  /*
+   * 이 기기(localStorage)에 먼저 저장하고, 1.2초 모아서 시트에도 저장한다.
+   * 불러올 때는 시트와 이 기기 중 updatedAt이 더 최근인 쪽을 쓴다(마지막 저장 우선).
+   * 시트에 닿지 않으면 이 기기 기록으로 계속 동작하고, 다음 저장 때 다시 보낸다.
+   */
+  function createHybridAdapter(local, remote, onStatus) {
+    let timer = null;
+    let pending = null;
+    const say = (state, msg) => { if (onStatus) onStatus(state, msg || ''); };
+    const newer = (a, b) => String((a && a.updatedAt) || '') > String((b && b.updatedAt) || '');
+    async function flush() {
+      if (!pending) return;
+      const job = pending;
+      pending = null;
+      try {
+        say('saving');
+        await withTimeout(remote.save(job.key, job.value), 12000);
+        say('ok');
+      } catch (e) {
+        if (!pending) pending = job;
+        say('error', e.message);
+      }
+    }
+    window.addEventListener('online', () => { flush(); });
+    return {
+      id: 'hybrid',
+      label: 'Google Sheets 동기화 + 이 기기',
+      async load(key, fallback) {
+        const loc = await local.load(key, null);
+        try {
+          const rem = await withTimeout(remote.load(key, null), 8000);
+          say('ok');
+          // 처음 연결한 기기는 시트 기록을 기준으로 맞춘다 (새 기기의 빈 기록이 시트를 덮어쓰지 않게)
+          let first = false;
+          try { first = localStorage.getItem('lhq.sheets.first') === '1'; localStorage.removeItem('lhq.sheets.first'); } catch (e) { first = false; }
+          if (rem && first) { await local.save(key, rem); return rem; }
+          if (rem && (!loc || newer(rem, loc))) { await local.save(key, rem); return rem; }
+          if (loc && (!rem || newer(loc, rem))) { pending = { key, value: loc }; clearTimeout(timer); timer = setTimeout(flush, 500); }
+          return loc == null ? fallback : loc;
+        } catch (e) {
+          say('offline', e.message);
+          return loc == null ? fallback : loc;
+        }
+      },
+      async save(key, value) {
+        await local.save(key, value);
+        pending = { key, value };
+        clearTimeout(timer);
+        timer = setTimeout(flush, 1200);
+      },
+      async pull(key) {
+        const rem = await withTimeout(remote.load(key, null), 8000);
+        say('ok');
+        return rem;
+      },
+      flush
+    };
+  }
+
   let current = LocalStorageAdapter;
 
   window.LHQStorage = {
     LocalStorageAdapter,
     createSheetsAdapter,
+    createHybridAdapter,
+    ping,
+    current: () => current,
     use(adapter) { current = adapter; },
     label() { return current.label; },
     load(key, fallback) { return current.load(key, fallback); },

@@ -40,6 +40,32 @@
 
   window.addEventListener('hashchange', () => { go(); window.scrollTo(0, 0); });
 
+  /* ---------- 구글 시트 동기화 (설정에서 연결한 경우만) ---------- */
+  let sheetsCfg = null;
+  try { sheetsCfg = JSON.parse(localStorage.getItem('lhq.sheets') || 'null'); } catch (e) { sheetsCfg = null; }
+  window.LHQSync = { state: sheetsCfg ? 'idle' : 'off' };
+  if (sheetsCfg && sheetsCfg.endpoint && sheetsCfg.token) {
+    const S = window.LHQStorage;
+    let lastErr = 0;
+    S.use(S.createHybridAdapter(S.LocalStorageAdapter, S.createSheetsAdapter(sheetsCfg), (state, msg) => {
+      window.LHQSync = { state, msg, at: new Date().toISOString() };
+      if (state === 'error' && Date.now() - lastErr > 30000) { lastErr = Date.now(); U.toast('시트 저장 실패, 이 기기에는 저장됨: ' + msg, 'warn', 4000); }
+    }));
+    // 앱으로 돌아올 때 다른 기기에서 바뀐 기록을 받아온다
+    document.addEventListener('visibilitychange', async () => {
+      if (document.hidden) return;
+      const ad = S.current();
+      if (!ad.pull || !window.LHQStore.get()) return;
+      try {
+        const rem = await ad.pull(window.LHQStore.KEY);
+        if (rem && String(rem.updatedAt || '') > String(window.LHQStore.get().updatedAt || '')) {
+          window.LHQStore.applyRemote(rem);
+          U.toast('다른 기기의 최신 기록을 불러왔습니다');
+        }
+      } catch (e) { /* 오프라인: 이 기기 기록으로 계속 */ }
+    });
+  }
+
   window.LHQStore.load()
     .then(() => { window.LHQHq.init(); go(); })
     .catch((e) => U.toast('시작하지 못했습니다: ' + e.message, 'err', 6000));
