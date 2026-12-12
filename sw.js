@@ -4,7 +4,7 @@
  * - 캐시 우선으로 즉시 보여 주고, 뒤에서 네트워크로 새 파일을 받아 다음 실행에 반영한다.
  * - data.js 등을 고친 뒤 바로 반영하려면 아래 VERSION 숫자를 올린다.
  */
-const VERSION = 'lhq-v2.2.0';
+const VERSION = 'lhq-v2.3.1';
 const ASSETS = [
   './',
   './index.html',
