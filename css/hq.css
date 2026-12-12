@@ -316,28 +316,6 @@ select:focus, input:focus { border-color: var(--accent); outline: none; }
 /* ==========================================================
    밝은 테마 (대기업 사옥 톤). style.css는 그대로 두고 변수만 덮어쓴다.
    ========================================================== */
-:root {
-  --bg: #f3f6fa;
-  --bg2: #eef2f7;
-  --card: #ffffff;
-  --card2: #f1f5f9;
-  --line: #e2e8f0;
-  --line2: #cbd5e1;
-  --text: #0f172a;
-  --muted: #5b6b80;
-  --dim: #94a3b8;
-  --accent: #0d9488;
-  --accent-dim: rgba(13, 148, 136, .12);
-  --up: #e5303f;
-  --up-dim: rgba(229, 48, 63, .1);
-  --down: #2563eb;
-  --down-dim: rgba(37, 99, 235, .1);
-  --run: #059669;
-  --idle: #d97706;
-  --block: #e5303f;
-  --gold: #d69e2e;
-  color-scheme: light;
-}
 .topbar { background: rgba(255, 255, 255, .92); box-shadow: 0 1px 0 var(--line); }
 .tabbar { background: rgba(255, 255, 255, .96); box-shadow: 0 -4px 16px rgba(15, 23, 42, .06); }
 .section, .kpi { box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 4px 14px rgba(15, 23, 42, .04); }
@@ -357,3 +335,113 @@ select:focus, input:focus { border-color: var(--accent); outline: none; }
 .fab { color: #ffffff; }
 .logo { color: #ffffff; }
 @media (min-width: 900px) { .sheet-backdrop { background: transparent; } }
+/* Office and operations */
+:root {--ok:#00765d;--gold:#bc780e}
+.logo,.fab {background:#103d50}
+.fab {box-shadow:0 0 0 5px white,0 6px 18px #0c425933;color:#8dffda}
+.topbar {box-shadow:none;background:#fffffffa;padding-block:calc(7px + env(safe-area-inset-top)) 7px}
+.brand-text strong {letter-spacing:-.04em;font-size:17px}
+.tabs {border:0;background:var(--bg2)}
+.tabs a.active,.seg button.on {background:white;color:var(--accent);box-shadow:0 1px 4px #132e491c}
+.section,.kpi {box-shadow:0 4px 15px #18324a06,0 1px 2px #18324a05}
+.section h2,.sheet h3,.kpi .value {letter-spacing:-.035em}
+.btn,.chip-btn,.seg,.mic-btn {border-color:var(--line);background:var(--bg2)}
+.btn.primary,.msg.me p {background:var(--accent);color:white;border-color:transparent}
+.btn.danger {background:var(--up)}
+button:focus-visible,a:focus-visible {outline:3px solid #108dba;outline-offset:2px}
+body :is(button,.btn,.chip-btn,.seg button,.tabs a,a[href][class],select,input:not([type=checkbox])) {min-height:44px;min-width:44px}
+button,.badge,.stchip {word-break:keep-all}
+.badge,.stchip,.ti> :first-child {flex-shrink:0;white-space:nowrap}
+.office-top h2 {display:flex;align-items:center;gap:9px;font-size:19px}
+.office-top h2:before {content:"";width:9px;height:9px;background:#14b88b;box-shadow:0 0 0 4px #dff8ef;border-radius:50%}
+.office-top {padding-inline:5px}
+.hud-btn {gap:10px}
+.hud-btn .chip {padding:5px 9px;border:0;font-size:12px;background:#f2f6f9}
+.lvl {color:#875916}
+.xp {height:6px;border:0}
+.office-wrap {background:#e2eff6;align-items:center;border-radius:12px}
+.near-bar {background:none;border:none;margin:2px 0 0;padding:4px;min-height:34px;font-size:12px}
+.near-bar em {font-style:normal;font-weight:700;color:var(--accent)}
+.office-ctl {margin-top:4px;align-items:center}
+.office-ctl .btn {min-height:48px}
+.dept-chip {background:color-mix(in srgb,var(--c,#efb446) 6%,white);border:1px solid var(--line);border-radius:11px;padding:10px}
+.dept-chip.sec {--c:#00ae92;border-color:#b7e1db}
+.dept-chip small {margin-top:3px}
+.dept-chip .dot {box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 16%,white);margin:0 4px}
+.dept-chip:hover,.omem:hover,.chip-btn:hover,.tcard:hover {border-color:var(--accent)}
+.av {width:32px;height:40px}
+.av.sm {width:24px;height:30px}
+.av.lg {width:40px;height:50px}
+.oteam,.mini-kpi div,.bcol {background:#f5f8fb}
+.omem {background:white}
+.mini-kpi b {font-variant-numeric:tabular-nums;letter-spacing:-.03em;font-size:23px}
+.bcol h3 {color:var(--text)}
+.tcard,.appr,.brief-row,.route-card {padding:14px;background:white;box-shadow:0 3px 10px #163c5608}
+.appr {background:#f6f9fc}
+.appr h3,.tc-title {font-size:16px;letter-spacing:-.025em}
+.tc-meta,.brief-row p,.appr p {line-height:1.65}
+.brief-row .ti {background:#f3f7fb;border:0;gap:8px}
+.sheet {border-color:transparent}
+.sheet-body {background:#fafcfe;overflow-wrap:anywhere}
+.chat {gap:13px}
+.msg.them p {border:1px solid var(--line);background:white}
+.msg p {line-height:1.65;padding:11px 14px}
+.msg.me p {font-weight:500}
+.chip-btn {background:white;color:#155c63;font-weight:600;border-color:#cce2e4}
+.quick {scrollbar-width:thin}
+.talk-head {padding-bottom:12px;border-bottom:1px solid var(--line)}
+.talk-input {bottom:calc(-18px - env(safe-area-inset-bottom));background:#fafcfe;padding-bottom:max(6px,env(safe-area-inset-bottom))}
+.talk-input textarea {background:white;border-color:var(--line2)}
+.toast-wrap {gap:4px;width:min(88vw,360px)}
+.toast {background:#133449f5;padding:9px 13px;font-size:12px;box-shadow:0 4px 10px #10283e20}
+@media(min-width:1160px){
+  body:not(.sheet-open) .office-sec {display:grid;grid-template-columns:minmax(0,768px) minmax(0,1fr);gap:0 22px}
+  body:not(.sheet-open) .office-top {grid-column:1/-1;margin-bottom:12px}
+  body:not(.sheet-open) .dept-chips {grid-area:2/2/5/3;grid-template-columns:1fr;margin:0;gap:9px}
+  body:not(.sheet-open) .dept-chip {padding:10px 20px;gap:16px}
+  body:not(.sheet-open) .dept-chip b {font-size:15px}
+  body:not(.sheet-open) .dept-chip small {font-size:13px}
+  body:not(.sheet-open) .dept-chip:after {content:"›";margin-left:auto;font-size:22px;color:var(--muted)}
+  body:not(.sheet-open) .dept-chip .dot {margin:0 11px;width:10px;height:10px}
+}
+@media(max-width:899px){
+  main {padding:10px max(10px,env(safe-area-inset-right)) 22px max(10px,env(safe-area-inset-left))}
+  .section {padding:13px}
+  .office-sec {padding:8px 10px 12px}
+  .office-top {margin:0 0 5px;padding:0}
+  .office-top h2,.near-bar em {display:none}
+  .hud,.hud-btn {width:100%}
+  .hud-btn {gap:6px;justify-content:space-between;font-size:12px}
+  .hud-btn .chip {font-size:11px;padding:4px 6px;gap:3px}
+  .xp {width:auto;flex:1;min-width:22px}
+  .office-wrap {margin-inline:-10px;width:calc(100% + 20px);border-radius:0}
+  .near-bar {padding:5px 0;justify-content:center}
+  .office-ctl {display:grid;grid-template-columns:1fr 1fr auto;gap:5px}
+  .office-ctl .btn,.office-ctl .seg button {padding:0 3px;font-size:12px;letter-spacing:-.03em}
+  .office-ctl .seg {padding:2px}
+  .dept-chip {padding:9px 8px;gap:6px}
+  .dept-chip b {font-size:13px}
+  .talk-input textarea,.sheet input,.sheet select,.sheet textarea {font-size:16px}
+  .talk-head .seg {width:100%}
+  .talk-head .seg button {flex:1}
+  .sheet-body {padding-inline:13px}
+  .toast-wrap {bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+@media(max-width:359px){
+  .office-ctl {grid-template-columns:1fr 1fr}
+  .office-ctl .seg {grid-column:1/-1}
+  .office-ctl .seg button {flex:1}
+}
+@media(min-width:384px) and (max-width:599px){
+  .office-wrap {width:calc(100% + 36px);margin-inline:-18px;border-radius:7px}
+}
+
+.dchip {color:color-mix(in srgb,var(--c) 46%,#112239)}
+.seg.col-tabs button {padding-inline:3px;font-size:12px}
+.msg p,.report,.ti,.tc-title,.sheet-body p,.kpi,.section-head p {word-break:keep-all;overflow-wrap:anywhere}
+.talk-input textarea {line-height:1.45;min-height:72px}
+@media(min-width:1100px) {
+  body.sheet-open .dept-chips {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .appr-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .appr {min-width:0;overflow-wrap:anywhere}
+}
