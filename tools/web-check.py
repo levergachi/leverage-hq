@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """레버가치 오피스 정적 웹 점검 (Playwright) — 폰 390px · PC 1440px
 
-사용: LD_LIBRARY_PATH=/workspace/.libs python3 tools/web-check.py <앱 폴더> <결과 폴더>
+사용: LD_LIBRARY_PATH=/workspace/.libs python3 tools/web-check.py <앱 폴더 또는 https://…/> <결과 폴더>
 
 확인
   - 콘솔 error/warning 0건, pageerror 0건 (외부 요청 0)
@@ -23,19 +23,25 @@ import threading
 
 from playwright.sync_api import sync_playwright
 
-ROOT = pathlib.Path(sys.argv[1]).resolve()
+TARGET = sys.argv[1]
 OUT = pathlib.Path(sys.argv[2]).resolve()
 OUT.mkdir(parents=True, exist_ok=True)
 PORT = 8791
 
-class Quiet(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
-        pass
+if TARGET.startswith('http'):
+    # 이미 배포된 사이트를 그대로 점검한다
+    BASE = TARGET if TARGET.endswith('/') else TARGET + '/'
+else:
+    ROOT = pathlib.Path(TARGET).resolve()
 
-socketserver.TCPServer.allow_reuse_address = True
-httpd = socketserver.TCPServer(('127.0.0.1', PORT), functools.partial(Quiet, directory=str(ROOT)))
-threading.Thread(target=httpd.serve_forever, daemon=True).start()
-BASE = f'http://127.0.0.1:{PORT}/'
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+    socketserver.TCPServer.allow_reuse_address = True
+    httpd = socketserver.TCPServer(('127.0.0.1', PORT), functools.partial(Quiet, directory=str(ROOT)))
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    BASE = f'http://127.0.0.1:{PORT}/'
 
 res, console, pageerrors = [], [], []
 
